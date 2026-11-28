@@ -1,3 +1,3 @@
 FROM nginx:alpine
-COPY web-b/index.html /usr/share/nginx/html/index.html
+COPY web-b/ /usr/share/nginx/html/
 EXPOSE 80

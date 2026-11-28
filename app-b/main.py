@@ -392,7 +392,7 @@ def health_check():
 
 @app.get("/v1/service-categories")
 def get_service_categories(x_service_token: str | None = Header(default=None)):
-    if x_service_token and x_service_token != SERVICE_TOKEN:
+    if not x_service_token or x_service_token != SERVICE_TOKEN:
         raise HTTPException(status_code=403, detail="Service token tidak valid")
 
     conn = get_connection()

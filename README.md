@@ -37,7 +37,7 @@ Aplikasi terintegrasi berbasis **Event-Driven Architecture (EDA)** dan **Service
 ```
 
 ### Empat Mekanisme Integrasi Wajib
-1. **REST API (`GET /v1/service-categories`):** Backend A (`GET /v1/categories`) mengambil katalog 12 kategori kerusakan fasilitas dari Backend B dengan autentikasi `X-Service-Token`, validasi status HTTP, dan *timeout* **3 detik**.
+1. **REST API (`GET /v1/service-categories`):** Backend A (`GET /v1/categories`) mengambil katalog 12 kategori kerusakan fasilitas dari Backend B dengan autentikasi wajib `X-Service-Token`, validasi status HTTP, dan *timeout* **3 detik**.
 2. **gRPC Unary (`EligibilityService/CheckServiceEligibility`):** Sebelum menyimpan keluhan baru, Backend A melakukan *pre-check* kelayakan dan ketersediaan teknisi ke server gRPC B (`app-b:50051`) berdasarkan kontrak `contracts/eligibility.proto` dengan *deadline* **2 detik**.
 3. **RabbitMQ Command (`AssignTechnician`):** Backend A menyimpan tiket (`PENDING`) dan pesan *command* ke tabel `outbox_commands` dalam satu transaksi SQLite, lalu *dispatcher* menerbitkannya ke durable queue `assign_technician_queue` dengan *publisher confirms* (maksimal 3 kali *retry*). Worker B memvalidasi ulang kuota teknisi, mencatat `message_id` ke `inbox_messages` (anti-duplikat), menyimpan *work order* serta *outbox event* dalam satu transaksi lokal, lalu mengirim manual `ACK`.
 4. **Kafka Event (`ticket.status.changed`):** *Dispatcher* B mengirim perubahan status tiket (`ASSIGNED`, `IN_PROGRESS`, `COMPLETED`) ke topik `ticket.status.changed` menggunakan `transaction_id` sebagai *partition key*. Consumer A (`app-a-readmodel-group`) mematikan *auto-commit*, menerapkan *deduplication* (`event_id` unik) serta *version guard* (`aggregate_version`), memperbarui *read model* SQLite A, lalu melakukan manual *commit offset*.
@@ -58,11 +58,15 @@ eai-final-kelompok7/
 │   ├── main.py                 # Endpoint REST/Operator B, gRPC servicer, worker RabbitMQ, DLQ & dispatcher Kafka
 │   ├── requirements.txt        # Dependency Python terkunci untuk Aplikasi B
 │   └── Dockerfile              # Image builder Aplikasi B + kompilasi protobuf
-├── web-a/                      # Frontend UI Aplikasi A (Nginx static web, auto-polling 4 detik)
-│   ├── index.html
+├── web-a/                      # Frontend UI Aplikasi A (Nginx static web, auto-polling & stepper)
+│   ├── index.html              # Struktur halaman loket pengaduan
+│   ├── styles.css              # Styling antarmuka UI A
+│   ├── app.js                  # Logika interaktif, pencarian, filter & Kafka replay
 │   └── Dockerfile
 ├── web-b/                      # Frontend UI Aplikasi B (Nginx static web, dasbor operator & kontrol worker)
-│   ├── index.html
+│   ├── index.html              # Struktur halaman ruang bengkel operator
+│   ├── styles.css              # Styling antarmuka UI B
+│   ├── app.js                  # Logika autentikasi token, filter teknisi, status worker & DLQ
 │   └── Dockerfile
 ├── contracts/                  # Kontrak integrasi antarlayanan
 │   ├── eligibility.proto       # Definisi layanan & pesan gRPC CheckServiceEligibility
@@ -128,8 +132,8 @@ Sistem dinyatakan siap apabila seluruh container berikut tampil pada `docker com
 | :--- | :--- | :--- |
 | **UI Aplikasi A (Loket Pengaduan)** | `http://localhost:3000` | Login demo pelapor (default: `Nazar Rifa Anggara`) |
 | **UI Aplikasi B (Ruang Bengkel)** | `http://localhost:3001` | Token Operator: `operator-bengkel-kelompok7` |
-| **REST & OpenAPI Swagger A** | `http://localhost:8001/docs` | Endpoint publik & admin replay Aplikasi A |
-| **REST & OpenAPI Swagger B** | `http://localhost:8002/docs` | Endpoint katalog, work-orders & kontrol worker B |
+| **REST & OpenAPI Swagger A** | `http://localhost:8001/docs` | Backend Loket Pengaduan |
+| **REST & OpenAPI Swagger B** | `http://localhost:8002/docs` | Backend Penugasan Teknisi |
 | **RabbitMQ Management UI** | `http://localhost:15672` | Username: `guest` \| Password: `guest` |
 | **gRPC Server B (Internal)** | `app-b:50051` | Diakses internal oleh `app-a` dalam network `eai-net` |
 | **Kafka Broker KRaft (Internal)** | `kafka:9092` | Diakses internal oleh `app-a` dan `app-b` dalam `eai-net` |
@@ -162,8 +166,8 @@ docker compose exec app-a python -m pytest -v tests/test_app_a.py
    - Kirim tiket baru dari `http://localhost:3000`. Tiket akan tertahan berstatus `PENDING` di Aplikasi A dan pesan menumpuk di queue `assign_technician_queue` (dapat dipantau di `http://localhost:15672`).
    - Klik **Resume Worker B** pada `http://localhost:3001`; antrean langsung diproses dan status tiket di UI A otomatis berubah menjadi `ASSIGNED`.
 3. **Pesan Invalid / Masuk Dead Letter Queue (DLQ):**
-   - Kirim pengaduan dari `http://localhost:3000` dengan menyertakan kata kunci `SIMULATE_INVALID` pada kolom deskripsi.
-   - Worker B menolak pesan tersebut, memindahkannya ke `assign_technician_dlq` sebelum melakukan `ACK` pada pesan asal, dan menampilkannya pada tabel **Log Queue Gagal / Dead Letter Queue (DLQ)** di `http://localhost:3001`.
+   - Klik tombol **Simulasi Pesan Invalid (DLQ)** di `http://localhost:3000` (atau isi deskripsi dengan kata kunci `SIMULATE_INVALID`).
+   - Worker B menolak pesan tersebut, memindahkannya ke `assign_technician_dlq` sebelum melakukan `ACK` pada pesan asal, dan menampilkannya pada tabel **Dead Letter Queue (DLQ)** di `http://localhost:3001`.
 4. **Kafka Replay ke Read Model Terpisah:**
    - Buka `http://localhost:3000` -> tab **3. Detail Timeline & Kafka Replay** -> klik **Jalankan Kafka Replay Sekarang**.
    - Sistem membuat *consumer group* baru (`demo-replay-group-xxxxxx`) dan membangun ulang tabel `replay_tickets` pada database terpisah (`/data/replay_demo.db`) dari offset awal tanpa mengubah *consumer group* utama (`app-a-readmodel-group`) maupun menggandakan transaksi bisnis.
@@ -211,10 +215,16 @@ docker compose up -d --build
 
 ---
 
-## 8. Keterbatasan Sistem & Pengungkapan Bantuan Eksternal
+## 8. Artefak Pengumpulan & Video Demo
+- **Tag Release Final:** `final-v1.0`
+- **Tautan Video Demo (3–5 Menit):** `<ISI_TAUTAN_GOOGLE_DRIVE_ATAU_YOUTUBE_UNLISTED_DISINI>`
+
+---
+
+## 9. Keterbatasan Sistem & Pengungkapan Bantuan Eksternal
 
 - **Keterbatasan Sistem:**
   - Penyimpanan persisten menggunakan SQLite per layanan dan broker dijalankan dalam mode *single-node* lokal (Kafka KRaft tanpa ZooKeeper dan RabbitMQ *single-node*), sehingga ditujukan untuk lingkungan pengembangan/demonstrasi lokal dan belum mendukung *horizontal scaling* multi-node.
   - Konsistensi lintas layanan menerapkan pola *at-least-once delivery* melalui *Transactional Outbox*, *Inbox Deduplication*, dan *Version Guard* (bukan *distributed two-phase commit* / *exactly-once* global).
 - **Pengungkapan Bantuan Eksternal / AI:**
-  - Penyusunan struktur kode aplikasi, skrip pengujian otomatis, dan dokumentasi teknis dibantu oleh asisten AI sebagai alat bantu pengembangan, kemudian diintegrasikan, dijalankan, diuji, dan diverifikasi sepenuhnya oleh anggota Kelompok 7.
+  - Penyusunan struktur kode aplikasi, perombakan antarmuka pengguna, skrip pengujian otomatis, dan dokumentasi teknis dibantu oleh asisten AI sebagai alat bantu pengembangan, kemudian diintegrasikan, dijalankan, diuji, dan diverifikasi sepenuhnya oleh anggota Kelompok 7.
