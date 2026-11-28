@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplikasi B - Penugasan Teknisi (Bengkel Kampus)</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #0f766e;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .stat-box {
+            background: white;
+            padding: 16px;
+            border-radius: 10px;
+            border-left: 4px solid #0f766e;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-box h3 {
+            margin: 4px 0 0;
+            font-size: 22px;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 10px 0 4px;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .btn-teal {
+            background: #0f766e;
+            color: white;
+        }
+
+        .btn-blue {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-green {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-amber {
+            background: #d97706;
+            color: white;
+        }
+
+        .btn-slate {
+            background: #475569;
+            color: white;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-ASSIGNED {
+            background: #dbeafe;
+            color: #1e408a;
+        }
+
+        .badge-IN_PROGRESS {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-COMPLETED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-RUNNING {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-PAUSED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Aplikasi B — Ruang Bengkel & Penugasan Teknisi</h1>
+        <div id="operatorBar" class="hidden">
+            <span style="margin-right:12px; font-size:14px;">Role: Operator Bengkel</span>
+            <button class="btn-slate" onclick="logout()">Keluar</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Login Terautentikasi untuk Operator B -->
+        <div id="loginBox" class="card" style="max-width:440px; margin:40px auto;">
+            <h2 style="margin-top:0;">Login Operator Bengkel</h2>
+            <p style="font-size:14px; color:#475569;">Masukkan token operator lokal dari <code>.env</code>
+                (<code>operator-bengkel-kelompok7</code>) untuk membuka kontrol antrean.</p>
+            <label>Email Operator (Demo)</label>
+            <input type="email" value="operator@bengkel.kampus.ac.id" readonly />
+            <label>Token Akses Operator</label>
+            <input type="password" id="tokenInput" placeholder="Masukkan token operator..." />
+            <button class="btn-teal" style="width:100%; margin-top:14px; padding:11px;" onclick="loginOperator()">Masuk
+                Ruang Bengkel</button>
+            <p id="loginError" style="color:#dc2626; font-size:13px;"></p>
+        </div>
+
+        <!-- Dasbor Utama Aplikasi B -->
+        <div id="dashboardBox" class="hidden">
+            <div class="stats">
+                <div class="stat-box">
+                    <small>Total Tiket Masuk</small>
+                    <h3 id="statTotal">0</h3>
+                </div>
+                <div class="stat-box">
+                    <small>Sedang Dikerjakan</small>
+                    <h3 id="statProgress">0</h3>
+                </div>
+                <div class="stat-box">
+                    <small>Selesai Diperbaiki</small>
+                    <h3 id="statDone">0</h3>
+                </div>
+                <div class="stat-box">
+                    <small>Status Worker RabbitMQ</small>
+                    <h3 id="statWorker">-</h3>
+                </div>
+            </div>
+
+            <!-- Kontrol Simulasi Worker (Khusus Operator) -->
+            <div class="card"
+                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                <div>
+                    <strong>Kontrol Worker Antrean RabbitMQ (Untuk Simulasi Demo)</strong><br />
+                    <small style="color:#475569;">Menjeda worker tidak mematikan API B; tiket baru dari Aplikasi A akan
+                        menunggu aman di RabbitMQ.</small>
+                </div>
+                <div>
+                    <button class="btn-amber" onclick="controlWorker('pause')">Pause Worker B</button>
+                    <button class="btn-green" onclick="controlWorker('resume')">Resume Worker B</button>
+                </div>
+            </div>
+
+            <!-- Antrean Pekerjaan Teknisi -->
+            <div class="card">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h2 style="margin:0;">Antrean Pekerjaan Teknisi</h2>
+                    <button class="btn-slate" onclick="refreshAll()">Refresh Data</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Correlation ID</th>
+                            <th>Pelapor & Lokasi</th>
+                            <th>Teknisi</th>
+                            <th>Status (Versi)</th>
+                            <th>Tindakan Operator</th>
+                        </tr>
+                    </thead>
+                    <tbody id="workOrdersBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Dead Letter Queue (Pesan Gagal) -->
+            <div class="card">
+                <h3 style="margin-top:0;">Log Queue Gagal / Dead Letter Queue (DLQ)</h3>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Waktu Gagal</th>
+                            <th>Message ID</th>
+                            <th>Transaction ID</th>
+                            <th>Alasan Penolakan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dlqBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_B = "http://localhost:8002";
+        let operatorToken = sessionStorage.getItem("ui_b_token") || "";
+
+        async function loginOperator() {
+            const token = document.getElementById("tokenInput").value.trim();
+            const res = await fetch(`${API_B}/v1/operator/worker/status`, {
+                headers: { "X-Operator-Token": token }
+            });
+            if (!res.ok) {
+                document.getElementById("loginError").textContent = "Token operator salah! Cek nilai OPERATOR_TOKEN di file .env.";
+                return;
+            }
+            operatorToken = token;
+            sessionStorage.setItem("ui_b_token", token);
+            showDashboard();
+        }
+
+        function logout() {
+            sessionStorage.removeItem("ui_b_token");
+            location.reload();
+        }
+
+        function showDashboard() {
+            document.getElementById("loginBox").classList.add("hidden");
+            document.getElementById("dashboardBox").classList.remove("hidden");
+            document.getElementById("operatorBar").classList.remove("hidden");
+            refreshAll();
+        }
+
+        async function refreshAll() {
+            if (!operatorToken) return;
+            const headers = { "X-Operator-Token": operatorToken };
+
+            const [woRes, workerRes, dlqRes] = await Promise.all([
+                fetch(`${API_B}/v1/work-orders`, { headers }),
+                fetch(`${API_B}/v1/operator/worker/status`, { headers }),
+                fetch(`${API_B}/v1/operator/dead-letters`, { headers })
+            ]);
+
+            const woData = await woRes.json();
+            const workerData = await workerRes.json();
+            const dlqData = await dlqRes.json();
+
+            document.getElementById("statTotal").textContent = woData.total;
+            document.getElementById("statProgress").textContent = woData.items.filter(i => i.status === "IN_PROGRESS").length;
+            document.getElementById("statDone").textContent = woData.items.filter(i => i.status === "COMPLETED").length;
+            document.getElementById("statWorker").innerHTML = `<span class="badge badge-${workerData.worker_state}">${workerData.worker_state}</span>`;
+
+            document.getElementById("workOrdersBody").innerHTML = woData.items.map(w => `
+      <tr>
+        <td><code>${w.ticket_id}</code></td>
+        <td><code>${w.correlation_id}</code></td>
+        <td><b>${w.reporter_name}</b> (${w.category_code})<br/><small>${w.location} — ${w.description}</small></td>
+        <td>${w.assigned_technician || "-"}</td>
+        <td><span class="badge badge-${w.status}">${w.status}</span> (v${w.aggregate_version})</td>
+        <td>
+          ${w.status === "ASSIGNED" ? `<button class="btn-blue" onclick="updateStatus('${w.ticket_id}', 'IN_PROGRESS')">Mulai Kerjakan</button>` : ""}
+          ${w.status !== "COMPLETED" ? `<button class="btn-green" onclick="updateStatus('${w.ticket_id}', 'COMPLETED')">Tandai Selesai</button>` : "Selesai"}
+        </td>
+      </tr>
+    `).join("");
+
+            document.getElementById("dlqBody").innerHTML = dlqData.items.length === 0
+                ? `<tr><td colspan="4" style="color:#64748b;">Belum ada pesan gagal di Dead Letter Queue.</td></tr>`
+                : dlqData.items.map(d => `
+        <tr>
+          <td>${d.failed_at}</td>
+          <td><code>${d.message_id}</code></td>
+          <td><code>${d.transaction_id}</code></td>
+          <td style="color:#991b1b;">${d.reason}</td>
+        </tr>
+      `).join("");
+        }
+
+        async function updateStatus(ticketId, status) {
+            const note = status === "IN_PROGRESS"
+                ? "Teknisi sudah tiba di lokasi dan mulai melakukan perbaikan."
+                : "Perbaikan fasilitas telah selesai dan diverifikasi.";
+
+            await fetch(`${API_B}/v1/work-orders/${ticketId}/status`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-Operator-Token": operatorToken
+                },
+                body: JSON.stringify({ status, note })
+            });
+            refreshAll();
+        }
+
+        async function controlWorker(action) {
+            await fetch(`${API_B}/v1/operator/worker/${action}`, {
+                method: "POST",
+                headers: { "X-Operator-Token": operatorToken }
+            });
+            refreshAll();
+        }
+
+        if (operatorToken) showDashboard();
+        setInterval(refreshAll, 4000);
+    </script>
+</body>
+
+</html>

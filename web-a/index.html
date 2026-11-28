@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aplikasi A - Pengaduan Fasilitas Kampus</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+
+        body {
+            margin: 0;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        header {
+            background: #1d4ed8;
+            color: white;
+            padding: 16px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 20px;
+        }
+
+        .container {
+            max-width: 1050px;
+            margin: 24px auto;
+            padding: 0 16px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 18px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 8px;
+            background: #e2e8f0;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: #1d4ed8;
+            color: white;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        label {
+            display: block;
+            font-weight: 600;
+            margin: 10px 0 4px;
+            font-size: 14px;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        button.primary {
+            background: #1d4ed8;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        button.primary:hover {
+            background: #1e40af;
+        }
+
+        button.secondary {
+            background: #475569;
+            color: white;
+            border: none;
+            padding: 7px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-top: 12px;
+            font-size: 14px;
+        }
+
+        .alert.success {
+            background: #dcfce7;
+            color: #166534;
+            border: 1px solid #86efac;
+        }
+
+        .alert.error {
+            background: #fee2e2;
+            color: #991b1b;
+            border: 1px solid #fca5a5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        th {
+            background: #f8fafc;
+        }
+
+        .badge {
+            padding: 4px 8px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .badge-PENDING {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .badge-ASSIGNED {
+            background: #dbeafe;
+            color: #1e408a;
+        }
+
+        .badge-IN_PROGRESS {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .badge-COMPLETED {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge-REJECTED {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .grid-cat {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .cat-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 10px;
+            background: #f8fafc;
+            font-size: 13px;
+        }
+
+        .timeline-item {
+            border-left: 3px solid #1d4ed8;
+            padding-left: 12px;
+            margin-bottom: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <h1>Aplikasi A — Loket Pengaduan Fasilitas Kampus</h1>
+        <div id="userBar" class="hidden">
+            <span id="loggedUserText" style="margin-right:12px; font-size:14px;"></span>
+            <button class="secondary" onclick="logout()">Keluar</button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Layar Login Sederhana Pengguna A -->
+        <div id="loginSection" class="card" style="max-width:440px; margin: 40px auto;">
+            <h2 style="margin-top:0;">Masuk Portal Pelapor (Akun Demo)</h2>
+            <p style="font-size:14px; color:#475569;">Gunakan akun demo mahasiswa untuk melaporkan kerusakan fasilitas
+                kampus.</p>
+            <label>Nama Pelapor</label>
+            <input type="text" id="loginName" value="Nazar Rifa Anggara" />
+            <label>Email Kampus (Demo)</label>
+            <input type="email" id="loginEmail" value="nazar.2413000013@student.perbanas.id" />
+            <button class="primary" style="width:100%;" onclick="login()">Masuk ke Loket Pengaduan</button>
+        </div>
+
+        <!-- Halaman Utama Aplikasi A -->
+        <div id="appSection" class="hidden">
+            <div class="tabs">
+                <button class="tab-btn active" onclick="switchTab('formTab', this)">1. Katalog & Buat Pengaduan</button>
+                <button class="tab-btn" onclick="switchTab('listTab', this)">2. Daftar Pengaduan (Auto-Sync)</button>
+                <button class="tab-btn" onclick="switchTab('detailTab', this)">3. Detail Timeline & Kafka
+                    Replay</button>
+            </div>
+
+            <!-- Tab 1: Katalog & Form Pengaduan -->
+            <div id="formTab" class="card">
+                <h2 style="margin-top:0;">Kirim Pengaduan Fasilitas</h2>
+                <form id="complaintForm" onsubmit="submitComplaint(event)">
+                    <label>Kategori Kerusakan (Diambil via REST dari Aplikasi B)</label>
+                    <select id="categorySelect" required>
+                        <option value="">Memuat daftar kategori dari Bengkel...</option>
+                    </select>
+
+                    <label>Lokasi Fasilitas</label>
+                    <input type="text" id="locationInput" placeholder="Contoh: Gedung A Ruang 301" required />
+
+                    <label>Tingkat Prioritas</label>
+                    <select id="priorityInput">
+                        <option value="LOW">LOW (Rendah)</option>
+                        <option value="MEDIUM" selected>MEDIUM (Sedang)</option>
+                        <option value="HIGH">HIGH (Tinggi / Mendesak)</option>
+                    </select>
+
+                    <label>Deskripsi Keluhan</label>
+                    <textarea id="descInput" rows="3" placeholder="Jelaskan detail kerusakan (minimal 5 karakter)..."
+                        required></textarea>
+
+                    <button type="submit" class="primary">Kirim Pengaduan (Cek gRPC & Antrekan)</button>
+                </form>
+                <div id="formFeedback"></div>
+
+                <hr style="margin:24px 0; border:none; border-top:1px solid #e2e8f0;" />
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <h3 style="margin:0;">Katalog Layanan Bengkel (REST GET /v1/categories)</h3>
+                    <button class="secondary" onclick="loadCategories()">Muat Ulang Katalog</button>
+                </div>
+                <div id="categoryCatalog" class="grid-cat"></div>
+            </div>
+
+            <!-- Tab 2: Daftar Permintaan -->
+            <div id="listTab" class="card hidden">
+                <div style="display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                        <h2 style="margin:0;">Daftar Tiket Pengaduan</h2>
+                        <small style="color:#64748b;">Otomatis diperbarui setiap 4 detik dari Read Model Aplikasi
+                            A</small>
+                    </div>
+                    <button class="secondary" onclick="loadComplaints()">Refresh Sekarang</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Ticket ID</th>
+                            <th>Correlation ID</th>
+                            <th>Kategori & Lokasi</th>
+                            <th>Status</th>
+                            <th>Teknisi</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaintsTableBody"></tbody>
+                </table>
+            </div>
+
+            <!-- Tab 3: Detail Timeline & Demo Kafka Replay -->
+            <div id="detailTab" class="card hidden">
+                <h2 style="margin-top:0;">Detail & Timeline Perjalanan Tiket</h2>
+                <div id="ticketDetailBox">
+                    <p style="color:#64748b;">Pilih salah satu tiket pada tab <b>Daftar Pengaduan</b> untuk melihat
+                        timeline statusnya.</p>
+                </div>
+
+                <hr style="margin:24px 0; border:none; border-top:1px solid #e2e8f0;" />
+                <h3>Demonstrasi Kafka Replay (Consumer Group & Read Model Terpisah)</h3>
+                <p style="font-size:14px; color:#475569;">
+                    Membaca ulang riwayat event <code>ticket.status.changed</code> dari Kafka menggunakan consumer group
+                    baru tanpa menggandakan transaksi bisnis.
+                </p>
+                <button class="primary" onclick="triggerKafkaReplay()">Jalankan Kafka Replay Sekarang</button>
+                <div id="replayResultBox" style="margin-top:14px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_A = "http://localhost:8001";
+        let currentUser = sessionStorage.getItem("ui_a_user") || "";
+
+        function init() {
+            if (currentUser) {
+                document.getElementById("loginSection").classList.add("hidden");
+                document.getElementById("appSection").classList.remove("hidden");
+                document.getElementById("userBar").classList.remove("hidden");
+                document.getElementById("loggedUserText").textContent = "Pelapor: " + currentUser;
+                loadCategories();
+                loadComplaints();
+            }
+        }
+
+        function login() {
+            const name = document.getElementById("loginName").value.trim();
+            if (!name) return alert("Isi nama pelapor terlebih dahulu.");
+            currentUser = name;
+            sessionStorage.setItem("ui_a_user", currentUser);
+            init();
+        }
+
+        function logout() {
+            sessionStorage.removeItem("ui_a_user");
+            location.reload();
+        }
+
+        function switchTab(tabId, btn) {
+            ["formTab", "listTab", "detailTab"].forEach(id => document.getElementById(id).classList.add("hidden"));
+            document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+            document.getElementById(tabId).classList.remove("hidden");
+            btn.classList.add("active");
+            if (tabId === "listTab") loadComplaints();
+        }
+
+        async function loadCategories() {
+            const select = document.getElementById("categorySelect");
+            const catalog = document.getElementById("categoryCatalog");
+            try {
+                const res = await fetch(`${API_A}/v1/categories`);
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.detail || "Gagal mengambil kategori dari B.");
+
+                select.innerHTML = data.items.map(c =>
+                    `<option value="${c.code}">${c.code} - ${c.name} (Teknisi tersedia: ${c.available_technicians})</option>`
+                ).join("");
+
+                catalog.innerHTML = data.items.map(c => `
+        <div class="cat-box">
+          <strong>${c.name}</strong><br/>
+          Kode: <code>${c.code}</code><br/>
+          Unit: ${c.unit_name} (SLA ${c.sla_hours} jam)<br/>
+          Teknisi Siap: <b>${c.available_technicians}</b>
+        </div>
+      `).join("");
+            } catch (err) {
+                select.innerHTML = `<option value="">Gagal terhubung ke Bengkel B</option>`;
+                catalog.innerHTML = `<div class="alert error">${err.message}</div>`;
+            }
+        }
+
+        async function submitComplaint(e) {
+            e.preventDefault();
+            const feedback = document.getElementById("formFeedback");
+            feedback.innerHTML = `<div class="alert">Memeriksa kelayakan via gRPC ke Bengkel B...</div>`;
+
+            const payload = {
+                reporter_name: currentUser,
+                category_code: document.getElementById("categorySelect").value,
+                location: document.getElementById("locationInput").value,
+                priority: document.getElementById("priorityInput").value,
+                description: document.getElementById("descInput").value
+            };
+
+            try {
+                const res = await fetch(`${API_A}/v1/complaints`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                if (!res.ok) {
+                    feedback.innerHTML = `<div class="alert error"><b>Gagal:</b> ${data.detail}</div>`;
+                    return;
+                }
+                feedback.innerHTML = `
+        <div class="alert success">
+          <b>Berhasil (HTTP 202)!</b> Tiket <code>${data.transaction_id}</code> dicatat.<br/>
+          Correlation ID: <code>${data.correlation_id}</code><br/>
+          Hasil gRPC Check: ${data.eligibility.reason}
+        </div>
+      `;
+                document.getElementById("descInput").value = "";
+                loadComplaints();
+            } catch (err) {
+                feedback.innerHTML = `<div class="alert error">Terjadi gangguan jaringan ke Aplikasi A.</div>`;
+            }
+        }
+
+        async function loadComplaints() {
+            if (!currentUser) return;
+            try {
+                const res = await fetch(`${API_A}/v1/complaints`);
+                const data = await res.json();
+                const tbody = document.getElementById("complaintsTableBody");
+                tbody.innerHTML = data.items.map(item => `
+        <tr>
+          <td><code>${item.ticket_id}</code></td>
+          <td><code>${item.correlation_id}</code></td>
+          <td><b>${item.category_code}</b><br/><small>${item.location}</small></td>
+          <td><span class="badge badge-${item.status}">${item.status}</span></td>
+          <td>${item.assigned_technician || "-"}</td>
+          <td><button class="secondary" onclick="viewTicketDetail('${item.ticket_id}')">Lihat Timeline</button></td>
+        </tr>
+      `).join("");
+            } catch (err) {
+                console.error("Polling gagal:", err);
+            }
+        }
+
+        async function viewTicketDetail(ticketId) {
+            const detailBtn = document.querySelectorAll(".tab-btn")[2];
+            switchTab("detailTab", detailBtn);
+            const box = document.getElementById("ticketDetailBox");
+            box.innerHTML = "Memuat detail tiket...";
+
+            const res = await fetch(`${API_A}/v1/complaints/${ticketId}`);
+            const data = await res.json();
+            const t = data.ticket;
+
+            box.innerHTML = `
+      <div style="background:#f8fafc; padding:14px; border-radius:8px; margin-bottom:16px;">
+        <strong>Ticket ID:</strong> <code>${t.ticket_id}</code> |
+        <strong>Correlation ID:</strong> <code>${t.correlation_id}</code> |
+        <strong>Status:</strong> <span class="badge badge-${t.status}">${t.status}</span><br/>
+        <strong>Pelapor:</strong> ${t.reporter_name} | <strong>Lokasi:</strong> ${t.location} | <strong>Teknisi:</strong> ${t.assigned_technician || "-"}<br/>
+        <strong>Keluhan:</strong> ${t.description}
+      </div>
+      <h4>Riwayat Perubahan Status (Aggregate Version: v${t.aggregate_version})</h4>
+      ${data.timeline.map(ev => `
+        <div class="timeline-item">
+          <strong>[v${ev.aggregate_version}] ${ev.status}</strong> — <small>${ev.occurred_at}</small><br/>
+          <span>${ev.note}</span><br/>
+          <small style="color:#64748b;">Event ID: <code>${ev.event_id}</code></small>
+        </div>
+      `).join("")}
+    `;
+        }
+
+        async function triggerKafkaReplay() {
+            const box = document.getElementById("replayResultBox");
+            box.innerHTML = "Menjalankan replay event Kafka ke read model terpisah...";
+            const res = await fetch(`${API_A}/v1/admin/kafka-replay`, { method: "POST" });
+            const data = await res.json();
+            box.innerHTML = `
+      <div class="alert success">
+        <b>${data.message}</b><br/>
+        Consumer Group Baru: <code>${data.consumer_group_used}</code> |
+        Total Event Dibaca: <b>${data.total_events_replayed}</b>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Ticket ID</th><th>Correlation ID</th><th>Status Hasil Replay</th><th>Versi</th></tr>
+        </thead>
+        <tbody>
+          ${data.reconstructed_tickets.map(r => `
+            <tr>
+              <td><code>${r.ticket_id}</code></td>
+              <td><code>${r.correlation_id}</code></td>
+              <td><span class="badge badge-${r.latest_status}">${r.latest_status}</span></td>
+              <td>v${r.aggregate_version}</td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+        }
+
+        setInterval(loadComplaints, 4000);
+        init();
+    </script>
+</body>
+
+</html>

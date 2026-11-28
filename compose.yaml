@@ -1,0 +1,137 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3.13-management-alpine
+    container_name: eai-g07-rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: ${RABBITMQ_USER}
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASS}
+    ports:
+      - "127.0.0.1:5672:5672"
+      - "127.0.0.1:15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: [ "CMD", "rabbitmq-diagnostics", "-q", "ping" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - eai-net
+
+  kafka:
+    image: apache/kafka:3.8.0
+    container_name: eai-g07-kafka
+    environment:
+      KAFKA_NODE_ID: 1
+      KAFKA_PROCESS_ROLES: broker,controller
+      KAFKA_LISTENERS: PLAINTEXT://:9092,CONTROLLER://:9093
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+    healthcheck:
+      test: [ "CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list || exit 1" ]
+      interval: 15s
+      timeout: 10s
+      retries: 5
+    networks:
+      - eai-net
+
+  app-b:
+    build:
+      context: .
+      dockerfile: app-b/Dockerfile
+    container_name: eai-g07-app-b
+    env_file:
+      - .env
+    environment:
+      APP_B_DB_PATH: /data/app_b.db
+    ports:
+      - "127.0.0.1:8002:8002"
+    volumes:
+      - app_b_data:/data
+      - ./tests:/app/tests
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8002/health')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - eai-net
+
+  app-a:
+    build:
+      context: .
+      dockerfile: app-a/Dockerfile
+    container_name: eai-g07-app-a
+    env_file:
+      - .env
+    environment:
+      APP_A_DB_PATH: /data/app_a.db
+    ports:
+      - "127.0.0.1:8001:8001"
+    volumes:
+      - app_a_data:/data
+      - ./tests:/app/tests
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+      kafka:
+        condition: service_healthy
+      app-b:
+        condition: service_healthy
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8001/health')" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - eai-net
+
+  web-a:
+    build:
+      context: .
+      dockerfile: web-a/Dockerfile
+    container_name: eai-g07-web-a
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      app-a:
+        condition: service_healthy
+    networks:
+      - eai-net
+
+  web-b:
+    build:
+      context: .
+      dockerfile: web-b/Dockerfile
+    container_name: eai-g07-web-b
+    ports:
+      - "127.0.0.1:3001:80"
+    depends_on:
+      app-b:
+        condition: service_healthy
+    networks:
+      - eai-net
+
+volumes:
+  rabbitmq_data:
+  kafka_data:
+  app_b_data:
+  app_a_data:
+
+networks:
+  eai-net:
+    driver: bridge

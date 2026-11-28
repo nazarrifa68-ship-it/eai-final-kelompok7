@@ -1,0 +1,7 @@
+# Pembagian Tugas & Kontribusi Anggota — Kelompok 7
+
+| NIM | Nama Anggota | Peran | File & Fitur yang Dikerjakan | Fokus Penjelasan saat Demo |
+| :--- | :--- | :--- | :--- | :--- |
+| **2413000013** | **Nazar Rifa Anggara** | Lead Developer & Arsitek Docker | • Arsitektur `compose.yaml` & `Dockerfile`<br>• Backend `app-a/` & `app-b/` (REST, gRPC, RabbitMQ Outbox/Inbox, Kafka)<br>• Frontend `web-a/` & `web-b/` | Jalur gRPC `CheckServiceEligibility`, antrean RabbitMQ `AssignTechnician`, dan demo Pause/Resume Worker B. |
+| **2413000010** | **Kevin Moreno Damanik** | QA Tester & Fresh Clone Verifier | • Penyusunan skenario pengujian & seed data 12 kategori<br>• Pengujian `tests/test_app_a.py` & `tests/test_app_b.py`<br>• Uji Fresh Clone & laporan `docs/reproducibility.md` | Jalur REST `GET /v1/service-categories`, skema event Kafka `ticket.status.changed`, dan hasil 9 automated tests. |
+| **2413000016** | **Dinda Maharani** | Dokumentasi, Kontrak & Video Demo | • Dokumentasi kontrak `contracts/messaging-schemas.md`<br>• Panduan operasional `README.md` & `CONTRIBUTIONS.md`<br>• Diagram arsitektur & rekaman video demo 3–5 menit | Alur bisnis UI A ke UI B, struktur pesan Kafka `ticket.status.changed`, dan demonstrasi Kafka Replay. |

@@ -1,0 +1,21 @@
+syntax = "proto3";
+
+package eligibility;
+
+service EligibilityService {
+  rpc CheckServiceEligibility (EligibilityRequest) returns (EligibilityResponse);
+}
+
+message EligibilityRequest {
+  string correlation_id = 1;
+  string category_code = 2;
+  string location = 3;
+  string priority = 4;
+}
+
+message EligibilityResponse {
+  bool eligible = 1;
+  string reason = 2;
+  int32 available_technicians = 3;
+  string checked_at = 4;
+}
