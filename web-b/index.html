@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body>
+<body class="auth-mode">
     <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
 
     <header class="topbar">
@@ -57,7 +57,17 @@
     <main id="mainContent" class="container">
         <!-- Login Terautentikasi untuk Operator B -->
         <section id="loginBox" class="auth-wrapper" aria-labelledby="loginHeading">
+            <svg class="auth-arcs" viewBox="0 0 800 800" fill="none" aria-hidden="true">
+                <circle cx="400" cy="400" r="210" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="400" cy="400" r="300" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="400" cy="400" r="390" stroke="currentColor" stroke-width="1.2" />
+            </svg>
             <div class="card auth-card">
+                <div class="auth-icon-box" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4" />
+                    </svg>
+                </div>
                 <div class="auth-header">
                     <h2 id="loginHeading">Login Operator Bengkel</h2>
                     <p class="muted-text">Masukkan token operator lokal dari <code>.env</code> (<code>operator-bengkel-kelompok7</code>) untuk membuka kontrol antrean.</p>
@@ -65,13 +75,35 @@
                 <form id="operatorLoginForm" onsubmit="loginOperator(event)">
                     <div class="form-group">
                         <label for="operatorEmail">Email Operator (Demo)</label>
-                        <input type="email" id="operatorEmail" value="operator@bengkel.kampus.ac.id" readonly />
+                        <div class="input-icon-wrap">
+                            <svg class="input-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                            </svg>
+                            <input type="email" id="operatorEmail" value="operator@bengkel.kampus.ac.id" readonly />
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="tokenInput">Token Akses Operator</label>
-                        <input type="password" id="tokenInput" placeholder="Masukkan token operator..." required autocomplete="current-password" />
+                        <div class="input-icon-wrap">
+                            <svg class="input-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="3" y="11" width="18" height="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                            </svg>
+                            <input type="password" id="tokenInput" placeholder="Masukkan token operator..." required autocomplete="current-password" class="has-right-toggle" />
+                            <button type="button" id="toggleTokenBtn" class="input-toggle-btn" onclick="toggleTokenVisibility()" aria-label="Tampilkan token" aria-pressed="false" title="Tampilkan/sembunyikan token">
+                                <svg id="eyeIconShow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                </svg>
+                                <svg id="eyeIconHide" class="hidden" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24" />
+                                    <line x1="1" y1="1" x2="23" y2="23" />
+                                </svg>
+                            </button>
+                        </div>
                     </div>
-                    <button type="submit" id="loginBtn" class="btn btn-teal btn-block">Masuk Ruang Bengkel</button>
+                    <button type="submit" id="loginBtn" class="btn btn-teal btn-block auth-submit-btn">Masuk Ruang Bengkel</button>
                     <div id="loginError" class="feedback-slot" aria-live="polite"></div>
                 </form>
             </div>

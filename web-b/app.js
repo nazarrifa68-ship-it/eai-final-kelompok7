@@ -80,7 +80,25 @@ function logout() {
     location.reload();
 }
 
+function toggleTokenVisibility() {
+    const input = document.getElementById("tokenInput");
+    const btn = document.getElementById("toggleTokenBtn");
+    const iconShow = document.getElementById("eyeIconShow");
+    const iconHide = document.getElementById("eyeIconHide");
+    if (!input || !btn) return;
+
+    const showing = input.type === "text";
+    input.type = showing ? "password" : "text";
+    btn.setAttribute("aria-pressed", String(!showing));
+    btn.setAttribute("aria-label", showing ? "Tampilkan token" : "Sembunyikan token");
+    if (iconShow && iconHide) {
+        iconShow.classList.toggle("hidden", !showing);
+        iconHide.classList.toggle("hidden", showing);
+    }
+}
+
 function showDashboard() {
+    document.body.classList.remove("auth-mode");
     document.getElementById("loginBox").classList.add("hidden");
     document.getElementById("dashboardBox").classList.remove("hidden");
     document.getElementById("operatorBar").classList.remove("hidden");

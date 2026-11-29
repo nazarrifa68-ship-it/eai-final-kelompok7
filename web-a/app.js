@@ -51,6 +51,7 @@ async function copyToClipboard(text, label) {
 function init() {
     initTheme();
     if (currentUser) {
+        document.body.classList.remove("auth-mode");
         document.getElementById("loginSection").classList.add("hidden");
         document.getElementById("appSection").classList.remove("hidden");
         document.getElementById("userBar").classList.remove("hidden");
@@ -58,6 +59,8 @@ function init() {
         loadCategories();
         loadComplaints();
         startAutoSync();
+    } else {
+        document.body.classList.add("auth-mode");
     }
 }
 

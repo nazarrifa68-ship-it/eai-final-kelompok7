@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="styles.css" />
 </head>
 
-<body>
+<body class="auth-mode">
     <a href="#mainContent" class="skip-link">Lewati ke konten utama</a>
 
     <header class="topbar">
@@ -60,7 +60,19 @@
     <main id="mainContent" class="container">
         <!-- Layar Login Pelapor -->
         <section id="loginSection" class="auth-wrapper" aria-labelledby="loginHeading">
+            <svg class="auth-arcs" viewBox="0 0 800 800" fill="none" aria-hidden="true">
+                <circle cx="400" cy="400" r="210" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="400" cy="400" r="300" stroke="currentColor" stroke-width="1.2" />
+                <circle cx="400" cy="400" r="390" stroke="currentColor" stroke-width="1.2" />
+            </svg>
             <div class="card auth-card">
+                <div class="auth-icon-box" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+                        <polyline points="10 17 15 12 10 7" />
+                        <line x1="15" y1="12" x2="3" y2="12" />
+                    </svg>
+                </div>
                 <div class="auth-header">
                     <h2 id="loginHeading">Masuk Portal Pelapor</h2>
                     <p class="muted-text">Gunakan akun demo mahasiswa untuk mengirim laporan kerusakan fasilitas kampus dan memantau progres perbaikannya.</p>
@@ -68,13 +80,25 @@
                 <form id="loginForm" onsubmit="login(event)">
                     <div class="form-group">
                         <label for="loginName">Nama Pelapor</label>
-                        <input type="text" id="loginName" value="Nazar Rifa Anggara" required autocomplete="name" />
+                        <div class="input-icon-wrap">
+                            <svg class="input-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                                <circle cx="12" cy="7" r="4" />
+                            </svg>
+                            <input type="text" id="loginName" value="Nazar Rifa Anggara" required autocomplete="name" />
+                        </div>
                     </div>
                     <div class="form-group">
                         <label for="loginEmail">Email Kampus (Demo)</label>
-                        <input type="email" id="loginEmail" value="nazar.2413000013@student.perbanas.id" required autocomplete="email" />
+                        <div class="input-icon-wrap">
+                            <svg class="input-icon-left" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                <rect x="2" y="4" width="20" height="16" rx="2" />
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                            </svg>
+                            <input type="email" id="loginEmail" value="nazar.2413000013@student.perbanas.id" required autocomplete="email" />
+                        </div>
                     </div>
-                    <button type="submit" class="btn btn-primary btn-block">Masuk ke Loket Pengaduan</button>
+                    <button type="submit" class="btn btn-primary btn-block auth-submit-btn">Masuk ke Loket Pengaduan</button>
                 </form>
             </div>
         </section>
