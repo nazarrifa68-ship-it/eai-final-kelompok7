@@ -95,7 +95,7 @@ eai-final-kelompok7/
 ### Langkah Startup dari Awal
 ```bash
 # 1. Clone repository pada folder baru
-git clone [https://github.com/nazarrifa68-ship-it/eai-final-kelompok7.git](https://github.com/nazarrifa68-ship-it/eai-final-kelompok7.git)
+git clone https://github.com/nazarrifa68-ship-it/eai-final-kelompok7.git
 cd eai-final-kelompok7
 
 # 2. Salin template konfigurasi menjadi .env lokal

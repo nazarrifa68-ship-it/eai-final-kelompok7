@@ -1,6 +1,6 @@
 # Laporan Uji Reproduksibilitas (*Fresh Clone*) — Kelompok 7
 
-Dokumen ini mencatat hasil pengujian instalasi bersih (*fresh clone*) dan verifikasi seluruh skenario fungsional maupun kegagalan pada proyek **Sistem Pengaduan Fasilitas & Penugasan Teknisi (Kelompok 7)**[cite: 11, 12].
+Dokumen ini mencatat hasil pengujian instalasi bersih (*fresh clone*) dan verifikasi seluruh skenario fungsional maupun kegagalan pada proyek **Sistem Pengaduan Fasilitas & Penugasan Teknisi (Kelompok 7)**.
 
 ---
 
@@ -9,15 +9,15 @@ Dokumen ini mencatat hasil pengujian instalasi bersih (*fresh clone*) dan verifi
 - **Repository GitHub:** `https://github.com/nazarrifa68-ship-it/eai-final-kelompok7`
 - **Sistem Operasi:** Windows 11 (64-bit) dengan WSL2 backend
 - **Runtime:** Docker Desktop & Docker Compose v2
-- **Target Tag / Versi:** `final-v1.0` *(Commit SHA lengkap dicatat saat pengumpulan di LMS)*[cite: 12]
+- **Target Tag / Versi:** `final-v1.0` *(Commit SHA lengkap dicatat saat pengumpulan di LMS)*
 
 ---
 
 ## 2. Langkah Pengujian Fresh Clone yang Dijalankan
-Pengujian dilakukan pada direktori baru tanpa menyalin file `.env` ataupun database lokal dari lingkungan pengembangan awal[cite: 7, 11]:
+Pengujian dilakukan pada direktori baru tanpa menyalin file `.env` ataupun database lokal dari lingkungan pengembangan awal:
 
 ```bash
-git clone [https://github.com/nazarrifa68-ship-it/eai-final-kelompok7.git](https://github.com/nazarrifa68-ship-it/eai-final-kelompok7.git)
+git clone https://github.com/nazarrifa68-ship-it/eai-final-kelompok7.git
 cd eai-final-kelompok7
 cp .env.example .env
 docker compose config --quiet
@@ -54,4 +54,4 @@ docker compose ps
 
 ## 4. Catatan Kendala & Solusi Selama Pengujian
 - **Kendala Path Python saat Menjalankan `pytest` di Container:** Menjalankan `pytest` secara langsung tanpa modul Python menyebabkan `ModuleNotFoundError: No module named 'database'` karena direktori kerja `/app` belum masuk ke `sys.path`.
-- **Solusi:** Menjalankan pengujian menggunakan perintah `python -m pytest -v tests/...` dan mendokumentasikannya secara eksplisit di `README.md`[cite: 13].
+- **Solusi:** Menjalankan pengujian menggunakan perintah `python -m pytest -v tests/...` dan mendokumentasikannya secara eksplisit di `README.md`.

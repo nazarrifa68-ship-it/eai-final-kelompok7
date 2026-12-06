@@ -26,6 +26,18 @@ Spesifikasi OpenAPI 3.1 interaktif tersedia otomatis saat service berjalan:
 - `GET /v1/categories` (App A): Proxy REST dari App A ke App B yang menangani *timeout* (`504`) dan *service unavailable* (`503`) tanpa menampilkan sukses palsu.
 - `POST /v1/complaints` (App A): Menjalankan pre-check gRPC ke App B, menyimpan tiket `PENDING` + command outbox dalam satu transaksi SQLite, dan merespons `HTTP 202 Accepted`.
 
+### Ringkasan Kode Status HTTP
+| Kode Status | Kondisi & Makna |
+| :--- | :--- |
+| `200 OK` | Permintaan berhasil diproses (`GET` katalog/daftar/detail tiket/work orders/DLQ, serta `POST` update status & kontrol worker). |
+| `202 Accepted` | Pengaduan diterima (`POST /v1/complaints`), lolos pre-check gRPC, serta tersimpan bersama *command outbox* untuk diproses asinkron. |
+| `400 Bad Request` | Pengaduan ditolak oleh gRPC pre-check (`eligible=false`, misalnya kuota teknisi `0` atau kategori tidak aktif) atau input payload tidak valid. |
+| `401 Unauthorized` | Akses endpoint operator App B (`/v1/work-orders*`, `/v1/operator/*`) ditolak karena header `X-Operator-Token` kosong atau salah. |
+| `403 Forbidden` | Akses endpoint internal App B (`GET /v1/service-categories`) ditolak karena header `X-Service-Token` kosong atau salah. |
+| `502 Bad Gateway` | Backend A menerima respons error HTTP dari Backend B saat memanggil REST katalog. |
+| `503 Service Unavailable` | Backend B atau layanan gRPC B tidak dapat dihubungi / sedang offline. |
+| `504 Gateway Timeout` | Batas waktu panggilan antarlayanan terlampaui (REST *timeout* `3` detik atau gRPC *deadline* `2` detik). |
+
 ---
 
 ## 3. Kontrak gRPC Unary (`contracts/eligibility.proto`)
