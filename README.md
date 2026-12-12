@@ -217,7 +217,7 @@ docker compose up -d --build
 
 ## 8. Artefak Pengumpulan & Video Demo
 - **Tag Release Final:** `final-v1.0`
-- **Tautan Video Demo (3–5 Menit):** `<ISI_TAUTAN_GOOGLE_DRIVE_ATAU_YOUTUBE_UNLISTED_DISINI>`
+- **Tautan Video Demo (3–5 Menit):** `https://drive.google.com/file/d/1RJ6DjhetRO8FLxFuQBfshbadrfMdFSMz/view?usp=sharing`
 
 ---
 
